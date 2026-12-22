@@ -124,7 +124,7 @@ class MultiProviderTurboClient:
                                 "contents": [{"role": "user", "parts": parts}],
                                 "generationConfig": gen_cfg,
                             },
-                            timeout=65.0,
+                            timeout=90.0,
                         )
                         data = resp.json() if resp.content else {}
                         if resp.status_code >= 400:
@@ -157,7 +157,7 @@ class MultiProviderTurboClient:
                                 "X-Title": "MIA Study Pro",
                             },
                             json=body,
-                            timeout=65.0,
+                            timeout=90.0,
                         )
                         data = resp.json() if resp.content else {}
                         if resp.status_code >= 400:

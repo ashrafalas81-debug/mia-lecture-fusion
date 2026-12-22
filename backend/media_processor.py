@@ -18,8 +18,8 @@ async def _run_ffmpeg_cmd(cmd: List[str]) -> Tuple[int, str]:
 async def extract_audio_chunks_ffmpeg(
     input_media_path: Path,
     chunks_dir: Path,
-    chunk_seconds: int = 180,
-    optimize_cost: bool = True,
+    chunk_seconds: int = 300,
+    optimize_cost: bool = False,
     start_seconds: Optional[int] = None,
     end_seconds: Optional[int] = None,
 ) -> Dict[str, Any]:
