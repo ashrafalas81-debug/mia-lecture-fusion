@@ -52,8 +52,8 @@ class MultiProviderTurboClient:
         api_key: str = "",
         backup_api_key: str = "",
         openrouter_key: str = "",
-        model: str = "gemini-2.5-flash",
-        fallback_model: str = "gemini-3.5-flash-lite",
+        model: str = "gemini-3.5-flash-lite",
+        fallback_model: str = "gemini-3.8-flash",
         concurrency: int = 4,
     ):
         self.providers = []
@@ -195,7 +195,7 @@ class MultiProviderTurboClient:
         chunk_path: Path,
         index: int,
         total: int,
-        chunk_seconds: int = 180,
+        chunk_seconds: int = 300,
         start_offset_sec: int = 0,
         filter_offtopic: bool = False,
         custom_notes: str = "",
@@ -235,7 +235,7 @@ class MultiProviderTurboClient:
         title: str,
         chunk_transcripts: List[str],
         slides_pages: List[str],
-        chunk_seconds: int = 180,
+        chunk_seconds: int = 300,
         custom_notes: str = "",
         log_cb: Optional[Callable[[str], None]] = None,
     ) -> Dict[str, Any]:
