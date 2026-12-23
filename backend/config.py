@@ -17,8 +17,8 @@ ENV_GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 ENV_BACKUP_GEMINI_API_KEY = os.getenv("BACKUP_GEMINI_API_KEY", "").strip()
 ENV_OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 
-DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "gemini-2.5-flash").strip()
-FALLBACK_MODEL = os.getenv("FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
+DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "gemini-3.5-flash-lite").strip()
+FALLBACK_MODEL = os.getenv("FALLBACK_MODEL", "gemini-3.8-flash").strip()
 PORT = int(os.getenv("PORT", "8000"))
 
 ALLOWED_AUDIO_EXTS = {
