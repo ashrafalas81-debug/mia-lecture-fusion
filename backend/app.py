@@ -31,7 +31,7 @@ from backend.llm_engine import MultiProviderTurboClient
 CACHE = LectureCacheManager(CACHE_DB_PATH)
 JOBS: Dict[str, Dict[str, Any]] = {}
 
-app = FastAPI(title="MIA Study — Pro Audio Lecture Studio", version="14.0")
+app = FastAPI(title="MIA Study — Pro Audio Lecture Studio", version="15.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -99,7 +99,7 @@ async def _run_job_pipeline(job_id: str, stage: str = "full") -> None:
         if stage == "full":
             job["status"] = "extracting_audio"
             job["headline"] = "جاري تجهيز المقاطع الصوتية (16kHz Mono)..."
-            job["subtext"] = "FFmpeg: 16kHz Mono 32k + قص الصمت + تسريع 1.25x"
+            job["subtext"] = "FFmpeg: 16kHz Mono 32k — صوت نظيف بدون فلاتر (100% من الكلام والتوقيت الحقيقي)"
             job["progress"] = 12
 
             slides_task = None
@@ -255,7 +255,7 @@ async def serve_index():
 async def health_check():
     return {
         "status": "ok",
-        "version": "14.0",
+        "version": "15.0",
         "audio_only_mode": True,
         "server_keys_configured": bool(ENV_GEMINI_API_KEY or ENV_BACKUP_GEMINI_API_KEY or ENV_OPENROUTER_API_KEY),
     }
@@ -274,7 +274,7 @@ async def create_job(
     fallback_model: str = Form(FALLBACK_MODEL),
     chunk_seconds: int = Form(300),
     concurrency: int = Form(4),
-    optimize_cost: bool = Form(True),
+    optimize_cost: bool = Form(False),
     bypass_cache: bool = Form(False),
     start_seconds: int = Form(0),
     end_seconds: int = Form(0),
@@ -368,7 +368,7 @@ async def create_job(
         "active_keys_label": "جاري التحقق...",
         "model": model,
         "fallback_model": fallback_model,
-        "chunk_seconds": max(30, min(300, chunk_seconds)),
+        "chunk_seconds": max(60, min(600, chunk_seconds)),
         "concurrency": max(1, min(12, concurrency)),
         "optimize_cost": optimize_cost,
         "start_seconds": max(0, start_seconds),
@@ -465,5 +465,5 @@ async def get_job_status(job_id: str):
 
 if __name__ == "__main__":
     import uvicorn
-    print(f"\n🚀 MIA Study Pro v14 running at: http://localhost:{PORT}\n")
+    print(f"\n🚀 MIA Study Pro v15 running at: http://localhost:{PORT}\n")
     uvicorn.run("backend.app:app", host="0.0.0.0", port=PORT, reload=False)
