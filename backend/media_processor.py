@@ -19,13 +19,13 @@ async def extract_audio_chunks_ffmpeg(
     input_media_path: Path,
     chunks_dir: Path,
     chunk_seconds: int = 300,
-    optimize_cost: bool = True,
+    optimize_cost: bool = False,
     start_seconds: Optional[int] = None,
     end_seconds: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
-    يحول الصوت إلى 16kHz Mono MP3 32kbps (~700KB لكل 3 دقائق) مع قص البداية/النهاية
-    وقص الصمت + تسريع 1.25x لتوفير ~40% من الزمن والتكلفة.
+    يحول الصوت إلى 16kHz Mono MP3 32kbps بدون فلاتر silenceremove أو atempo
+    لضمان الحفاظ على 100% من كلام الدكتور، ووضوح المصطلحات الإنجليزية، ودقة التوقيتات الحقيقية.
     """
     if not shutil.which("ffmpeg"):
         raise RuntimeError("FFmpeg غير مثبت على السيرفر! يرجى تثبيت FFmpeg.")
@@ -43,30 +43,6 @@ async def extract_audio_chunks_ffmpeg(
             trim_args.extend(["-t", str(end_seconds - start_seconds)])
         else:
             trim_args.extend(["-to", str(end_seconds)])
-
-    filter_applied = False
-    if optimize_cost:
-        audio_filter = "silenceremove=stop_periods=-1:stop_duration=0.5:stop_threshold=-38dB,atempo=1.25"
-        cmd_opt = [
-            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-            *trim_args,
-            "-i", str(input_media_path),
-            "-vn",
-            "-af", audio_filter,
-            "-ac", "1", "-ar", "16000", "-b:a", "32k",
-            "-f", "segment", "-segment_time", str(chunk_seconds),
-            "-reset_timestamps", "1",
-            output_pattern,
-        ]
-        rc, _ = await _run_ffmpeg_cmd(cmd_opt)
-        chunks = sorted(chunks_dir.glob("chunk_*.mp3"))
-        valid_chunks = [c for c in chunks if c.stat().st_size >= 4096]
-        if rc == 0 and valid_chunks:
-            filter_applied = True
-            return {"chunks": valid_chunks, "filter_applied": filter_applied}
-
-        for old_f in chunks_dir.glob("chunk_*.mp3"):
-            old_f.unlink(missing_ok=True)
 
     cmd_plain = [
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
@@ -87,7 +63,7 @@ async def extract_audio_chunks_ffmpeg(
     if not valid_chunks:
         raise RuntimeError("لم يتم استخراج أي مسار صوتي ضمن النطاق الزمني المحدد.")
 
-    return {"chunks": valid_chunks, "filter_applied": filter_applied}
+    return {"chunks": valid_chunks, "filter_applied": False}
 
 
 def extract_compressed_slides(pdf_path: Path) -> Dict[str, Any]:
