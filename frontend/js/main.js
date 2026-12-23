@@ -134,7 +134,8 @@ async function startWorkflow() {
   form.append('openrouter_key', document.getElementById('openRouterKey').value.trim());
   form.append('model', document.getElementById('modelName').value);
   form.append('fallback_model', document.getElementById('fallbackModelName').value);
-  form.append('chunk_seconds', document.getElementById('chunkSec').value || '180');
+  form.append('chunk_seconds', document.getElementById('chunkSec').value || '300');
+  form.append('optimize_cost', 'false');
   form.append('concurrency', document.getElementById('concurrency').value || '4');
   form.append('start_seconds', document.getElementById('startSec').value || '0');
   form.append('end_seconds', document.getElementById('endSec').value || '0');
